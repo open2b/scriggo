@@ -87,7 +87,7 @@ func TestParseConstants(t *testing.T) {
 // TestParseConstantsMultipleFlags tests that, as with the build, run and serve
 // commands, constants passed with multiple -const flags are all collected.
 func TestParseConstantsMultipleFlags(t *testing.T) {
-	flags := []string{`a=1`, `b="foo" c=true`, `d=false`, `a=true`}
+	flags := []string{`a=1 e=2`, `b="foo" c=true`, `d=false`, `a=true`}
 	decls := native.Declarations{}
 	for _, f := range flags {
 		if err := parseConstants(f, decls); err != nil {
@@ -99,6 +99,7 @@ func TestParseConstantsMultipleFlags(t *testing.T) {
 		"b": native.UntypedStringConst("foo"),
 		"c": native.UntypedBooleanConst(true),
 		"d": native.UntypedBooleanConst(false),
+		"e": native.UntypedNumericConst("2"),
 	}, decls)
 }
 
