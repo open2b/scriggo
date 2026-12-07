@@ -207,12 +207,15 @@ func parseConstants(s string, globals native.Declarations) error {
 			return fmt.Errorf("constant name %s cannot be used as identifier", name)
 		}
 		s = strings.TrimSpace(s)
+		if s == "" {
+			return fmt.Errorf("constant %s has no value", name)
+		}
 		var global native.Declaration
 		if s == "false" || (strings.HasPrefix(s, "false") && isSpace(s[5])) {
 			global = native.UntypedBooleanConst(false)
 			s = s[5:]
 		} else if s == "true" || (strings.HasPrefix(s, "true") && isSpace(s[4])) {
-			global = native.UntypedBooleanConst(false)
+			global = native.UntypedBooleanConst(true)
 			s = s[4:]
 		} else if s[0] == '"' {
 			if str, ok := parseStringConstant(s); ok {
