@@ -92,8 +92,9 @@ api/authentication.html becomes https://example.com/api/authentication.html.
 
 The -const name=value flag builds the template with a global constant with the
 given name and value. name should be a Go identifier and value should be a
-string literal, a number literal, true or false. There can be multiple
-name=value pairs.
+string literal, a number literal, true or false. Multiple name=value pairs can
+be passed in a single -const flag, separated by spaces, or by repeating the
+-const flag. If the same name is given more than once, the last value is used.
 
 The -o flag allows specifying an alternative output directory instead of the
 default 'public'.
@@ -105,6 +106,8 @@ Examples:
     scriggo build -llms https://docs.example.com/ src
 
     scriggo build -const 'version=1.12 title="The ancient art of tea"'
+
+    scriggo build -const version=1.12 -const published=true
 
     scriggo build -o ../public
 
@@ -237,8 +240,10 @@ The run flags are:
     -const name=value
         run the template file with a global constant with the given name and
         value. name should be a Go identifier and value should be a string
-        literal, a number literal, true or false. There can be multiple
-        name=value pairs.
+        literal, a number literal, true or false. Multiple name=value pairs
+        can be passed in a single -const flag, separated by spaces, or by
+        repeating the -const flag. If the same name is given more than once,
+        the last value is used.
     -format format
         use the named file format: Text, HTML, Markdown, CSS, JS or JSON.
     -metrics
@@ -257,6 +262,8 @@ Examples:
     scriggo run index.html
 
     scriggo run -const 'version=1.12 title="The ancient art of tea"' index.md
+
+    scriggo run -const version=1.12 -const published=true index.md
 
     scriggo run -root . docs/article.html
 
@@ -312,8 +319,9 @@ the host and port must be provided when using this flag:
 
 The -const name=value flag serves the template with a global constant with the
 given name and value. name should be a Go identifier and value should be a
-string literal, a number literal, true or false. There can be multiple
-name=value pairs.
+string literal, a number literal, true or false. Multiple name=value pairs can
+be passed in a single -const flag, separated by spaces, or by repeating the
+-const flag. If the same name is given more than once, the last value is used.
 
 Examples:
 
@@ -322,6 +330,8 @@ Examples:
     scriggo serve -http example.com:80
 
     scriggo serve -const 'version=1.12 title="The ancient art of tea"' -http example.com
+
+    scriggo serve -const version=1.12 -const published=true
 
 `
 
