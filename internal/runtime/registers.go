@@ -443,9 +443,8 @@ func (vm *VM) appendSlice(first int8, length int, slice reflect.Value) reflect.V
 				slice.Index(j).SetString(regs[i])
 			}
 		default:
-			regs := vm.regs.general[vm.fp[3]+Addr(first):]
 			for i, j := 0, ol; i < length; i, j = i+1, j+1 {
-				slice.Index(j).Set(regs[i])
+				vm.getIntoReflectValue(first+int8(i), slice.Index(j), false)
 			}
 		}
 		return slice
