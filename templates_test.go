@@ -15,6 +15,7 @@ import (
 	"github.com/open2b/scriggo/ast/astutil"
 	"github.com/open2b/scriggo/internal/compiler"
 	"github.com/open2b/scriggo/internal/fstest"
+	"github.com/open2b/scriggo/native"
 )
 
 func TestInitGlobals(t *testing.T) {
@@ -301,5 +302,26 @@ func TestUnexpandedTransformer(t *testing.T) {
 	const expected = "before B after"
 	if out.String() != expected {
 		t.Fatalf("expected %q, got %q", expected, out.String())
+	}
+}
+
+// TestInitGlobalsInMacro tests that a global variable whose first use is in a
+// macro gets the value passed to Run.
+func TestInitGlobalsInMacro(t *testing.T) {
+	fsys := fstest.Files{"index.html": "{% macro M %}[{{ v }}]{% end %}{{ M() }}|{{ v }}"}
+	opts := &BuildOptions{
+		Globals: native.Declarations{"v": (*string)(nil)},
+	}
+	template, err := BuildTemplate(fsys, "index.html", opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := &strings.Builder{}
+	err = template.Run(b, map[string]any{"v": "abc"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if expected := "[abc]|abc"; b.String() != expected {
+		t.Fatalf("expecting %q, got %q", expected, b.String())
 	}
 }
