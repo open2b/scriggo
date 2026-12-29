@@ -751,3 +751,27 @@ func TestRegularFileImport(t *testing.T) {
 		t.Fatalf("expected error %q, got %q", expected, got)
 	}
 }
+
+// TestIssue922 checks stores through nil pointers across register types.
+func TestIssue922(t *testing.T) {
+	for _, tt := range []struct{ typ, value string }{
+		{"int", "1"},
+		{"bool", "true"},
+		{"float64", "1.5"},
+		{"string", `"s"`},
+		{"[]int", "[]int{1}"},
+	} {
+		t.Run(tt.typ, func(t *testing.T) {
+			src := fmt.Sprintf("package main; func main() { var p *%s; *p = %s }", tt.typ, tt.value)
+			program, err := scriggo.Build(fstest.Files{"main.go": src}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = program.Run(nil)
+			p, ok := err.(*scriggo.PanicError)
+			if !ok || p.String() != "runtime error: invalid memory address or nil pointer dereference" {
+				t.Fatalf("unexpected error: %T %v", err, err)
+			}
+		})
+	}
+}

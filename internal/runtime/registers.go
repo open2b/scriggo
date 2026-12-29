@@ -47,12 +47,17 @@ func (vm *VM) intk(r int8, k bool) int64 {
 	return vm.intIndirect(-r)
 }
 
-func (vm *VM) intIndirect(r int8) int64 {
+// indirect dereferences the pointer in general register r for both reads and writes.
+func (vm *VM) indirect(r int8) reflect.Value {
 	v := vm.regs.general[vm.fp[3]+Addr(r)]
 	if v.IsNil() {
 		panic(errNilPointer)
 	}
-	elem := v.Elem()
+	return v.Elem()
+}
+
+func (vm *VM) intIndirect(r int8) int64 {
+	elem := vm.indirect(r)
 	k := elem.Kind()
 	switch {
 	case reflect.Int <= k && k <= reflect.Int64:
@@ -76,8 +81,7 @@ func (vm *VM) setInt(r int8, i int64) {
 }
 
 func (vm *VM) setIntIndirect(r int8, i int64) {
-	v := vm.regs.general[vm.fp[3]+Addr(r)]
-	elem := v.Elem()
+	elem := vm.indirect(r)
 	k := elem.Kind()
 	switch {
 	case reflect.Int <= k && k <= reflect.Int64:
@@ -107,11 +111,7 @@ func (vm *VM) boolk(r int8, k bool) bool {
 }
 
 func (vm *VM) boolIndirect(r int8) bool {
-	v := vm.regs.general[vm.fp[3]+Addr(r)]
-	if v.IsNil() {
-		panic(errNilPointer)
-	}
-	return v.Elem().Bool()
+	return vm.indirect(r).Bool()
 }
 
 func (vm *VM) setBool(r int8, b bool) {
@@ -127,8 +127,7 @@ func (vm *VM) setBool(r int8, b bool) {
 }
 
 func (vm *VM) setBoolIndirect(r int8, b bool) {
-	v := vm.regs.general[vm.fp[3]+Addr(r)]
-	v.Elem().SetBool(b)
+	vm.indirect(r).SetBool(b)
 }
 
 func (vm *VM) float(r int8) float64 {
@@ -149,11 +148,7 @@ func (vm *VM) floatk(r int8, k bool) float64 {
 }
 
 func (vm *VM) floatIndirect(r int8) float64 {
-	v := vm.regs.general[vm.fp[3]+Addr(r)]
-	if v.IsNil() {
-		panic(errNilPointer)
-	}
-	return v.Elem().Float()
+	return vm.indirect(r).Float()
 }
 
 func (vm *VM) setFloat(r int8, f float64) {
@@ -165,8 +160,7 @@ func (vm *VM) setFloat(r int8, f float64) {
 }
 
 func (vm *VM) setFloatIndirect(r int8, f float64) {
-	v := vm.regs.general[vm.fp[3]+Addr(r)]
-	v.Elem().SetFloat(f)
+	vm.indirect(r).SetFloat(f)
 }
 
 func (vm *VM) string(r int8) string {
@@ -187,11 +181,7 @@ func (vm *VM) stringk(r int8, k bool) string {
 }
 
 func (vm *VM) stringIndirect(r int8) string {
-	v := vm.regs.general[vm.fp[3]+Addr(r)]
-	if v.IsNil() {
-		panic(errNilPointer)
-	}
-	return v.Elem().String()
+	return vm.indirect(r).String()
 }
 
 func (vm *VM) setString(r int8, s string) {
@@ -203,8 +193,7 @@ func (vm *VM) setString(r int8, s string) {
 }
 
 func (vm *VM) setStringIndirect(r int8, s string) {
-	v := vm.regs.general[vm.fp[3]+Addr(r)]
-	v.Elem().SetString(s)
+	vm.indirect(r).SetString(s)
 }
 
 func (vm *VM) general(r int8) reflect.Value {
@@ -225,11 +214,7 @@ func (vm *VM) generalk(r int8, k bool) reflect.Value {
 }
 
 func (vm *VM) generalIndirect(r int8) reflect.Value {
-	v := vm.regs.general[vm.fp[3]+Addr(r)]
-	if v.IsNil() {
-		panic(errNilPointer)
-	}
-	elem := v.Elem()
+	elem := vm.indirect(r)
 	if elem.Kind() == reflect.Func {
 		return reflect.ValueOf(&callable{native: NewNativeFunction("", "", elem)})
 	}
@@ -245,7 +230,7 @@ func (vm *VM) setGeneral(r int8, v reflect.Value) {
 }
 
 func (vm *VM) setGeneralIndirect(r int8, v reflect.Value) {
-	vm.regs.general[vm.fp[3]+Addr(r)].Elem().Set(v)
+	vm.indirect(r).Set(v)
 }
 
 func (vm *VM) getIntoReflectValue(r int8, v reflect.Value, k bool) registerType {
