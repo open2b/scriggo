@@ -162,6 +162,30 @@ func TestCSSBytesEscape(t *testing.T) {
 	}
 }
 
+func TestCSSStringEscape(t *testing.T) {
+	tests := []struct {
+		src      string
+		expected string
+	}{
+		{"", ""},
+		{"a:fade", `a\3a fade`},
+		{"<b>", `\3c b\3e `},
+		{":0:9:a:f:A:F", `\3a 0\3a 9\3a a\3a f\3a A\3a F`},
+		{":g:G:z", `\3ag\3aG\3az`},
+		{`\a`, `\\a`},
+	}
+	for _, tt := range tests {
+		var b strings.Builder
+		err := cssStringEscape(&b, tt.src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b.String() != tt.expected {
+			t.Errorf("src: %q: expecting %q, got %q", tt.src, tt.expected, b.String())
+		}
+	}
+}
+
 func TestJSRegExpEscape(t *testing.T) {
 	tests := []struct {
 		src      string
