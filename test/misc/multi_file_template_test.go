@@ -2641,6 +2641,32 @@ func TestMultiFileTemplate(t *testing.T) {
 			expectedBuildErr: "use of predeclared identifier itea",
 		},
 
+		"https://github.com/open2b/scriggo/issues/941 #1": {
+			sources: fstest.Files{
+				"index.html": `{% var filters = filters default nil %}`,
+			},
+			main: native.Package{
+				Name: "main",
+				Declarations: native.Declarations{
+					"filters": (*[]int)(nil),
+				},
+			},
+			expectedBuildErr: "use of untyped nil",
+		},
+
+		"https://github.com/open2b/scriggo/issues/941 #2": {
+			sources: fstest.Files{
+				"index.html": `{% filters := filters default nil %}`,
+			},
+			main: native.Package{
+				Name: "main",
+				Declarations: native.Declarations{
+					"filters": (*[]int)(nil),
+				},
+			},
+			expectedBuildErr: "use of untyped nil",
+		},
+
 		"Using - can assign to 'itea', even if it contains a macro": {
 			sources: fstest.Files{
 				"index.html": `{% func() { itea = func() html { return "x" } }(); using macro() %}content..{% end %}`,
