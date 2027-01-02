@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -984,4 +985,25 @@ func TestUsingLimitExceededError(t *testing.T) {
 			t.Fatalf("expected error %q, got %q", expected, be.Error())
 		}
 	})
+}
+
+// https://github.com/open2b/scriggo/issues/933
+func TestUsedVarsReportedOnce(t *testing.T) {
+	fsys := fstest.Files{
+		"example.txt":  `{% import "imported.txt" %}{% macro M %}{{ a }}{% end %}{{ a }}{{ b }}{{ M() }}{{ N() }}{{ render "partial.txt" }}`,
+		"imported.txt": `{% macro N %}{{ a }}{{ b }}{% end %}`,
+		"partial.txt":  `{{ a }}{{ b }}`,
+	}
+	var a, b int
+	opts := &scriggo.BuildOptions{
+		Globals: native.Declarations{"a": &a, "b": &b},
+	}
+	template, err := scriggo.BuildTemplate(fsys, "example.txt", opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vars := template.UsedVars()
+	if expected := []string{"a", "b"}; !slices.Equal(vars, expected) {
+		t.Fatalf("expecting %q, got %q", expected, vars)
+	}
 }
