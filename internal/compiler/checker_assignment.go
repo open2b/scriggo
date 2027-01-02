@@ -347,6 +347,11 @@ func (tc *typechecker) checkShortVariableDeclaration(node *ast.Assignment) {
 			case ti.Nil():
 				panic(tc.errorf(expr, "use of untyped nil"))
 			case j == 0 || ti.Untyped():
+				// The left expression of a default expression cannot take
+				// its type from an untyped nil.
+				if rhs[i][1].Nil() {
+					panic(tc.errorf(subExpr(nodeRhs[i], false), "use of untyped nil"))
+				}
 				tc.mustBeAssignableTo(ti, expr, rhs[i][1].Type, false, nil)
 				fallthrough
 			default:
@@ -399,6 +404,11 @@ func (tc *typechecker) checkVariableDeclaration(node *ast.Var) {
 		// representable by it's default type. In case of a default expression,
 		// its left expression must be assignable to its right expression.
 		for i, rh := range rhs {
+			// The right expression of a default expression must be checked
+			// first, as the left expression must be assignable to its type.
+			if right := rh[1]; right != nil && right.Nil() {
+				panic(tc.errorf(subExpr(nodeRhs[i], false), "use of untyped nil"))
+			}
 			for j, ti := range rh {
 				if ti == nil {
 					continue
