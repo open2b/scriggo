@@ -10,7 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"reflect"
-	"sort"
+	"slices"
 
 	"github.com/open2b/scriggo/ast"
 	"github.com/open2b/scriggo/internal/compiler"
@@ -186,8 +186,10 @@ func (t *Template) UsedVars() []string {
 	for i, global := range t.globals {
 		vars[i] = global.Name
 	}
-	sort.Strings(vars)
-	return vars
+	slices.Sort(vars)
+	// A variable used in more than one function or file has more than one
+	// global.
+	return slices.Compact(vars)
 }
 
 var emptyInit = map[string]any{}
